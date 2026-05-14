@@ -1,0 +1,34 @@
+FROM python:3.12
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    wget \
+    curl \
+    nano \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN wget -q https://example.com/some-tool.tar.gz && \
+    tar -xzf some-tool.tar.gz && \
+    mv some-tool /usr/local/bin/ && \
+    rm some-tool.tar.gz
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir \
+    requests \
+    flask \
+    pandas \
+    numpy \
+    gunicorn \
+    && pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+COPY config.yaml .
+COPY data/ ./data/
+
+RUN mkdir -p src logs temp
+
+RUN rm -rf temp/* /root/.cache/pip *.tar.gz *.log
+
+CMD ["gunicorn", "--chdir", "/app/src", "app:app", "-b", "0.0.0.0:8000"]
