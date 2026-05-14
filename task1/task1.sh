@@ -18,4 +18,8 @@ cat access.log | awk '$9 >= 400 && $9 <= 599 {print}' >> errors.log
 
 wc -l errors.log | awk '{print "Строки с ошибками сохранены в файл errors.log (" $1, "записей)"}'
 
+echo "=== Фильтр по дате 2026-02-16 ==="
+
+cat access.log | awk '{print $4}' | sed 's/\[//g' | grep '16/Feb/2026' | wc -l | awk '{print "Найдено записей за указанную дату: " $1}'
+
 
