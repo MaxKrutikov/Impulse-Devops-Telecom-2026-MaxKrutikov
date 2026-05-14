@@ -7,3 +7,9 @@ fi
 echo "=== Топ-3 активных IP ==="
 
 cat access.log | awk '{print $1}' | sort -r | uniq -c | awk '{print $2 ": " $1 " запросов"}'
+
+echo "=== Статистика по методам ==="
+
+cat access.log | awk '{print $6}' | sed 's/"//g' | sort | uniq -c | sort -r | awk '{print $2 ": " $1}'
+
+
